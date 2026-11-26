@@ -1,0 +1,54 @@
+name: Update Profile Stats
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check STATS_TOKEN secret
+        id: check_token
+        env:
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: |
+          if [ -z "$STATS_TOKEN" ]; then
+            echo "STATS_TOKEN secret is not configured. Skipping stats update."
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "has_token=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        if: steps.check_token.outputs.has_token == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate stats SVGs
+        if: steps.check_token.outputs.has_token == 'true'
+        env:
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+          GITHUB_OWNER: ${{ github.repository_owner }}
+        run: python .github/scripts/generate_stats.py
+
+      - name: Commit and push updated SVGs
+        if: steps.check_token.outputs.has_token == 'true'
+        run: |
+          if git diff --quiet assets/stats-dark.svg assets/stats-light.svg && [ -z "$(git ls-files --others --exclude-standard assets/)" ]; then
+            echo "No changes in stats SVGs."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/stats-dark.svg assets/stats-light.svg
+          git commit -m "chore: update profile stats SVGs"
+          git push

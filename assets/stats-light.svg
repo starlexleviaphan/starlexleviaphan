@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="262" viewBox="0 0 840 262" role="img" aria-label="GitHub Activity and Language Breakdown">
+  <defs>
+    <clipPath id="commit-split-clip">
+      <rect x="28" y="220" width="364" height="8" rx="4"/>
+    </clipPath>
+    <clipPath id="lang-bar-clip">
+      <rect x="442" y="76" width="370" height="10" rx="5"/>
+    </clipPath>
+    <style>
+      text {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="839" height="261" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+
+  <text x="28" y="34" font-size="15" font-weight="700" fill="#1f2328">Activity &amp; Language Breakdown</text>
+  <text x="812" y="34" font-size="11.5" text-anchor="end" fill="#656d76">Public + Private · Updated 2026-11-26</text>
+  <line x1="28" y1="50" x2="812" y2="50" stroke="#d0d7de" stroke-width="1"/>
+
+  <rect x="28" y="68" width="178" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><text x="40" y="87" font-size="11" font-weight="600" fill="#656d76">12M Contributions</text><text x="40" y="108" font-size="16" font-weight="700" fill="#1f2328">2,308</text><text x="40" y="122" font-size="10.5" fill="#656d76">PRs 0 · Issues 0</text><rect x="214" y="68" width="178" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><text x="226" y="87" font-size="11" font-weight="600" fill="#656d76">Commits (Pub / Priv)</text><text x="226" y="108" font-size="16" font-weight="700" fill="#1f2328">137 / 2,168</text><text x="226" y="122" font-size="10.5" fill="#656d76">5.9% public · 94.1% private</text><rect x="28" y="140" width="178" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><text x="40" y="159" font-size="11" font-weight="600" fill="#656d76">Current Streak</text><text x="40" y="180" font-size="16" font-weight="700" fill="#1f2328">3d</text><text x="40" y="194" font-size="10.5" fill="#656d76">22 / 30 active days</text><rect x="214" y="140" width="178" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/><text x="226" y="159" font-size="11" font-weight="600" fill="#656d76">Owned Repositories</text><text x="226" y="180" font-size="16" font-weight="700" fill="#1f2328">14</text><text x="226" y="194" font-size="10.5" fill="#656d76">4 public · 10 private</text>
+
+  <g clip-path="url(#commit-split-clip)">
+    <rect x="28" y="220" width="364" height="8" fill="#eaeef2"/>
+    <rect x="28" y="220" width="21.63" height="8" fill="#1a7f37"/>
+    <rect x="49.63" y="220" width="342.37" height="8" fill="#0969da"/>
+  </g>
+  <circle cx="33" cy="240" r="4" fill="#1a7f37"/>
+  <text x="42" y="244" font-size="11" fill="#656d76">Public commits (5.9%)</text>
+  <circle cx="182" cy="240" r="4" fill="#0969da"/>
+  <text x="191" y="244" font-size="11" fill="#656d76">Private commits (94.1%)</text>
+
+  <line x1="416" y1="66" x2="416" y2="242" stroke="#d0d7de" stroke-width="1"/>
+
+  <text x="442" y="68" font-size="11" font-weight="600" fill="#656d76">TOP LANGUAGES (OWNED NON-FORK REPOS)</text>
+  <g clip-path="url(#lang-bar-clip)">
+    <rect x="442" y="76" width="370" height="10" fill="#eaeef2"/>
+    <rect x="442.00" y="76" width="121.66" height="10" fill="#DA5B0B"/><rect x="563.66" y="76" width="76.96" height="10" fill="#3178c6"/><rect x="640.62" y="76" width="70.11" height="10" fill="#f1e05a"/><rect x="710.73" y="76" width="66.43" height="10" fill="#e34c26"/><rect x="777.16" y="76" width="18.55" height="10" fill="#3572A5"/><rect x="795.71" y="76" width="4.88" height="10" fill="#867db1"/><rect x="800.59" y="76" width="11.41" height="10" fill="#8c959f"/>
+  </g>
+  <circle cx="448" cy="104" r="5" fill="#DA5B0B"/><text x="461" y="108" font-size="12" font-weight="600" fill="#1f2328">Jupyter Notebook</text><rect x="598" y="101" width="150" height="6" rx="3" fill="#eaeef2"/><rect x="598" y="101" width="49.32" height="6" rx="3" fill="#DA5B0B"/><text x="812" y="108" font-size="11.5" font-weight="600" text-anchor="end" fill="#656d76">32.9%</text><circle cx="448" cy="128" r="5" fill="#3178c6"/><text x="461" y="132" font-size="12" font-weight="600" fill="#1f2328">TypeScript</text><rect x="598" y="125" width="150" height="6" rx="3" fill="#eaeef2"/><rect x="598" y="125" width="31.20" height="6" rx="3" fill="#3178c6"/><text x="812" y="132" font-size="11.5" font-weight="600" text-anchor="end" fill="#656d76">20.8%</text><circle cx="448" cy="152" r="5" fill="#f1e05a"/><text x="461" y="156" font-size="12" font-weight="600" fill="#1f2328">JavaScript</text><rect x="598" y="149" width="150" height="6" rx="3" fill="#eaeef2"/><rect x="598" y="149" width="28.42" height="6" rx="3" fill="#f1e05a"/><text x="812" y="156" font-size="11.5" font-weight="600" text-anchor="end" fill="#656d76">18.9%</text><circle cx="448" cy="176" r="5" fill="#e34c26"/><text x="461" y="180" font-size="12" font-weight="600" fill="#1f2328">HTML</text><rect x="598" y="173" width="150" height="6" rx="3" fill="#eaeef2"/><rect x="598" y="173" width="26.93" height="6" rx="3" fill="#e34c26"/><text x="812" y="180" font-size="11.5" font-weight="600" text-anchor="end" fill="#656d76">18.0%</text><circle cx="448" cy="200" r="5" fill="#3572A5"/><text x="461" y="204" font-size="12" font-weight="600" fill="#1f2328">Python</text><rect x="598" y="197" width="150" height="6" rx="3" fill="#eaeef2"/><rect x="598" y="197" width="7.52" height="6" rx="3" fill="#3572A5"/><text x="812" y="204" font-size="11.5" font-weight="600" text-anchor="end" fill="#656d76">5.0%</text><circle cx="448" cy="224" r="5" fill="#867db1"/><text x="461" y="228" font-size="12" font-weight="600" fill="#1f2328">VBA</text><rect x="598" y="221" width="150" height="6" rx="3" fill="#eaeef2"/><rect x="598" y="221" width="2.00" height="6" rx="3" fill="#867db1"/><text x="812" y="228" font-size="11.5" font-weight="600" text-anchor="end" fill="#656d76">1.3%</text>
+</svg>
