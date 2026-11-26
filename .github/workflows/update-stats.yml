@@ -43,12 +43,12 @@ jobs:
       - name: Commit and push updated SVGs
         if: steps.check_token.outputs.has_token == 'true'
         run: |
-          if git diff --quiet assets/stats-dark.svg assets/stats-light.svg && [ -z "$(git ls-files --others --exclude-standard assets/)" ]; then
-            echo "No changes in stats SVGs."
+          if git diff --quiet assets/stats-dark.svg assets/stats-light.svg assets/research-dark.svg assets/research-light.svg README.md && [ -z "$(git ls-files --others --exclude-standard assets/)" ]; then
+            echo "No changes in stats SVGs or README."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/stats-dark.svg assets/stats-light.svg
-          git commit -m "chore: update profile stats SVGs"
+          git add assets/stats-dark.svg assets/stats-light.svg assets/research-dark.svg assets/research-light.svg README.md
+          git commit -m "chore: update profile stats and research metrics"
           git push
