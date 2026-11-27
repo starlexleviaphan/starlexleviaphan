@@ -7,7 +7,6 @@ import datetime as dt
 import html
 import json
 import os
-import re
 import sys
 import urllib.error
 import urllib.request
@@ -16,7 +15,6 @@ from pathlib import Path
 
 GRAPHQL_URL = "https://api.github.com/graphql"
 OPENALEX_AUTHOR_URL = "https://api.openalex.org/authors/{openalex_id}"
-ORCID_WORKS_URL = "https://pub.orcid.org/v3.0/{orcid_id}/works"
 SCOPUS_AUTHOR_ID = "57201780377"
 DEFAULT_OPENALEX_ID = "A5069092877"
 DEFAULT_ORCID_ID = "0000-0003-4763-533X"
@@ -335,23 +333,6 @@ def _fetch_json(url: str, headers: dict[str, str] | None = None) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def _extract_orcid_doi(work_summary: dict) -> str | None:
-    ext_ids = (work_summary.get("external-ids") or {}).get("external-id") or []
-    fallback: str | None = None
-    for item in ext_ids:
-        if (item.get("external-id-type") or "").lower() != "doi":
-            continue
-        norm = (item.get("external-id-normalized") or {}).get("value")
-        val = (norm or item.get("external-id-value") or "").strip()
-        if not val:
-            continue
-        if (item.get("external-id-relationship") or "").lower() == "self":
-            return val
-        if fallback is None:
-            fallback = val
-    return fallback
-
-
 def fetch_research_metrics(
     openalex_id: str = DEFAULT_OPENALEX_ID,
     orcid_id: str = DEFAULT_ORCID_ID,
@@ -367,9 +348,7 @@ def fetch_research_metrics(
         "two_yr_mean_citedness": 0.0,
         "oa_works_count": 0,
         "counts_by_year": [],
-        "publications": [],
         "has_openalex": False,
-        "has_orcid": False,
         "updated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"),
     }
 
@@ -404,50 +383,6 @@ def fetch_research_metrics(
         )
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, ValueError, KeyError) as exc:
         print(f"Warning: OpenAlex fetch failed ({exc}); skipping research SVG update.", file=sys.stderr)
-
-    try:
-        orcid_data = _fetch_json(
-            ORCID_WORKS_URL.format(orcid_id=orcid_id),
-            headers={"Accept": "application/json"},
-        )
-        parsed_works: list[tuple[tuple[int, int, int], dict]] = []
-        for group in orcid_data.get("group") or []:
-            summaries = group.get("work-summary") or []
-            if not summaries:
-                continue
-            work = summaries[0]
-            title_val = (((work.get("title") or {}).get("title") or {}).get("value") or "").strip()
-            if not title_val:
-                continue
-            pub_date = work.get("publication-date") or {}
-            year_str = ((pub_date.get("year") or {}).get("value") or "").strip()
-            month_str = ((pub_date.get("month") or {}).get("value") or "0").strip()
-            day_str = ((pub_date.get("day") or {}).get("value") or "0").strip()
-            sort_key = (
-                int(year_str) if year_str.isdigit() else 0,
-                int(month_str) if month_str.isdigit() else 0,
-                int(day_str) if day_str.isdigit() else 0,
-            )
-            journal = ((work.get("journal-title") or {}).get("value") or "").strip()
-            work_type = (work.get("type") or "").replace("-", " ").strip()
-            parsed_works.append(
-                (
-                    sort_key,
-                    {
-                        "year": year_str or "n.d.",
-                        "title": " ".join(title_val.split()),
-                        "journal": " ".join(journal.split()),
-                        "doi": _extract_orcid_doi(work),
-                        "type": work_type,
-                    },
-                )
-            )
-
-        parsed_works.sort(key=lambda item: item[0], reverse=True)
-        result["publications"] = [item[1] for item in parsed_works[:5]]
-        result["has_orcid"] = True
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, ValueError, KeyError) as exc:
-        print(f"Warning: ORCID fetch failed ({exc}); skipping publications sync.", file=sys.stderr)
 
     return result
 
@@ -600,38 +535,6 @@ def render_research_svg(research: dict, theme_name: str) -> str:
     return svg
 
 
-def update_readme_publications(readme_path: Path, pubs: list[dict]) -> None:
-    if not pubs or not readme_path.exists():
-        return
-
-    content = readme_path.read_text(encoding="utf-8")
-    pattern = re.compile(
-        r"(<!-- PUBLICATIONS:START -->)(.*?)(<!-- PUBLICATIONS:END -->)",
-        flags=re.DOTALL,
-    )
-    if not pattern.search(content):
-        print(f"Warning: PUBLICATIONS markers not found in {readme_path}.", file=sys.stderr)
-        return
-
-    lines = []
-    for pub in pubs:
-        year = pub.get("year") or "n.d."
-        title = pub.get("title") or "Untitled"
-        journal = pub.get("journal") or ""
-        doi = pub.get("doi")
-        parts = [f"- **{year}** — *{title}*"]
-        if journal:
-            parts.append(f"— {journal}")
-        if doi:
-            parts.append(f"([DOI](https://doi.org/{doi}))")
-        lines.append(" ".join(parts))
-
-    replacement_body = "\n" + "\n".join(lines) + "\n"
-    updated = pattern.sub(rf"\1{replacement_body}\3", content, count=1)
-    if updated != content:
-        readme_path.write_text(updated, encoding="utf-8")
-
-
 def main() -> int:
     token = os.environ.get("STATS_TOKEN", "").strip()
     if not token:
@@ -651,9 +554,6 @@ def main() -> int:
         for theme in ("dark", "light"):
             research_svg = render_research_svg(research, theme)
             (out_dir / f"research-{theme}.svg").write_text(research_svg, encoding="utf-8")
-
-    if research.get("has_orcid") and research.get("publications"):
-        update_readme_publications(Path("README.md"), research["publications"])
 
     return 0
 
