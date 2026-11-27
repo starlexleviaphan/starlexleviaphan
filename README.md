@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f6feb,100:38bdf8&height=180&section=header&text=Vadym%20Fustii&fontSize=44&fontColor=ffffff&fontAlignY=38&desc=Research%20%C2%B7%20Applied%20AI%20%C2%B7%20Systems%20%26%20Tinkering&descSize=16&descAlignY=62&animation=fadeIn" alt="Vadym Fustii" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f6feb,100:38bdf8&height=180&section=header&text=Vadym%20Fustii&fontSize=44&fontColor=ffffff&fontAlignY=38&desc=Research%20%C2%B7%20Applied%20AI%20%C2%B7%20Systems%20Engineering&descSize=16&descAlignY=62&animation=fadeIn" alt="Vadym Fustii" width="100%" />
 </p>
 
 <p align="center">
