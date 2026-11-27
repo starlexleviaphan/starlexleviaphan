@@ -18,6 +18,7 @@ OPENALEX_AUTHOR_URL = "https://api.openalex.org/authors/{openalex_id}"
 SCOPUS_AUTHOR_ID = "57201780377"
 DEFAULT_OPENALEX_ID = "A5069092877"
 DEFAULT_ORCID_ID = "0000-0003-4763-533X"
+MONTH_NAMES = ("", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 # Intentionally omits all repository names/URLs/descriptions to prevent private repo leaks.
 GRAPHQL_QUERY = """
@@ -50,15 +51,6 @@ query($login: String!, $cursor: String) {
       }
       nodes {
         isPrivate
-        languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
-          edges {
-            size
-            node {
-              name
-              color
-            }
-          }
-        }
       }
     }
   }
@@ -76,7 +68,6 @@ THEMES = {
         "public": "#3fb950",
         "private": "#58a6ff",
         "track": "#21262d",
-        "other": "#6e7681",
     },
     "light": {
         "bg": "#ffffff",
@@ -88,7 +79,6 @@ THEMES = {
         "public": "#1a7f37",
         "private": "#0969da",
         "track": "#eaeef2",
-        "other": "#8c959f",
     },
 }
 
@@ -146,28 +136,19 @@ def fetch_aggregate_stats(token: str, login: str) -> dict:
     public_repos = sum(1 for r in repo_nodes if not r["isPrivate"])
     private_repos = sum(1 for r in repo_nodes if r["isPrivate"])
 
-    lang_totals: dict[str, dict[str, object]] = {}
-    for repo in repo_nodes:
-        for edge in repo["languages"]["edges"]:
-            name = edge["node"]["name"]
-            color = edge["node"]["color"] or "#8b949e"
-            size = int(edge["size"])
-            if name not in lang_totals:
-                lang_totals[name] = {"bytes": 0, "color": color}
-            lang_totals[name]["bytes"] = int(lang_totals[name]["bytes"]) + size
+    monthly_totals: dict[str, int] = {}
+    for day in days:
+        ym = str(day["date"])[:7]
+        monthly_totals[ym] = monthly_totals.get(ym, 0) + int(day["contributionCount"])
 
-    total_bytes = sum(int(v["bytes"]) for v in lang_totals.values())
-    sorted_langs = sorted(
-        lang_totals.items(), key=lambda item: int(item[1]["bytes"]), reverse=True
-    )[:6]
-
-    top_langs = [
+    sorted_months = sorted(monthly_totals.items())[-12:]
+    monthly_counts = [
         {
-            "name": name,
-            "color": str(info["color"]),
-            "pct": (int(info["bytes"]) / total_bytes * 100.0) if total_bytes > 0 else 0.0,
+            "label": MONTH_NAMES[int(ym[5:7])],
+            "ym": ym,
+            "count": count,
         }
-        for name, info in sorted_langs
+        for ym, count in sorted_months
     ]
 
     return {
@@ -180,7 +161,7 @@ def fetch_aggregate_stats(token: str, login: str) -> dict:
         "active_30d": active_30d,
         "public_repos": public_repos,
         "private_repos": private_repos,
-        "top_langs": top_langs,
+        "monthly_counts": monthly_counts,
         "updated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"),
     }
 
@@ -237,52 +218,58 @@ def render_svg(stats: dict, theme_name: str) -> str:
             f'<text x="{x + 12}" y="{y + 54}" font-size="10.5" fill="{t["muted"]}">{esc(sub)}</text>'
         )
 
-    lang_bar_w = 370.0
-    lang_segments = []
-    cur_x = 442.0
-    used_pct = 0.0
-    for lang in stats["top_langs"]:
-        pct = float(lang["pct"])
-        used_pct += pct
-        seg_w = round(lang_bar_w * (pct / 100.0), 2)
-        if seg_w > 0:
-            lang_segments.append(
-                f'<rect x="{cur_x:.2f}" y="76" width="{seg_w:.2f}" height="10" fill="{esc(lang["color"], quote=True)}"/>'
+    months = list(stats.get("monthly_counts") or [])[-12:]
+    chart_svg = []
+    max_count = max((int(m["count"]) for m in months), default=0)
+    count_scale = max(max_count, 1)
+
+    baseline_y = 204.0
+    top_y = 92.0
+    plot_h = baseline_y - top_y
+    for grid_y in (top_y, top_y + plot_h / 2.0, baseline_y):
+        dash = ' stroke-dasharray="3 3"' if grid_y != baseline_y else ""
+        chart_svg.append(
+            f'<line x1="442" y1="{grid_y:.1f}" x2="812" y2="{grid_y:.1f}" stroke="{t["border"]}" stroke-width="1"{dash}/>'
+        )
+
+    if months:
+        slot_w = 370.0 / len(months)
+        bar_w = min(18.0, max(8.0, slot_w * 0.52))
+        for idx, item in enumerate(months):
+            slot_x = 442.0 + idx * slot_w
+            bar_x = slot_x + (slot_w - bar_w) / 2.0
+            count = int(item["count"])
+            bar_h = max((count / count_scale) * plot_h, 4.0) if count > 0 else 0.0
+            bar_y = baseline_y - bar_h
+            bar_color = t["public"] if (max_count > 0 and count == max_count) else t["accent"]
+
+            if bar_h > 0:
+                chart_svg.append(
+                    f'<rect x="{bar_x:.2f}" y="{bar_y:.2f}" width="{bar_w:.2f}" height="{bar_h:.2f}" rx="2.5" fill="{bar_color}"/>'
+                    f'<text x="{bar_x + bar_w / 2:.2f}" y="{bar_y - 4:.2f}" font-size="9" font-weight="600" text-anchor="middle" fill="{t["text"]}">{count}</text>'
+                )
+            else:
+                chart_svg.append(
+                    f'<rect x="{bar_x:.2f}" y="{baseline_y - 2:.2f}" width="{bar_w:.2f}" height="2" rx="1" fill="{t["track"]}"/>'
+                )
+
+            chart_svg.append(
+                f'<text x="{slot_x + slot_w / 2:.2f}" y="218" font-size="9.5" text-anchor="middle" fill="{t["muted"]}">{esc(str(item["label"]))}</text>'
             )
-            cur_x += seg_w
-    rem_w = round(442.0 + lang_bar_w - cur_x, 2)
-    if rem_w > 0.5:
-        lang_segments.append(
-            f'<rect x="{cur_x:.2f}" y="76" width="{rem_w:.2f}" height="10" fill="{t["other"]}"/>'
-        )
 
-    lang_rows = []
-    for idx, lang in enumerate(stats["top_langs"]):
-        row_y = 108 + idx * 24
-        pct = float(lang["pct"])
-        fill_w = max(2.0, round(150.0 * (pct / 100.0), 2))
-        color = esc(lang["color"], quote=True)
-        name = esc(str(lang["name"]))
-        lang_rows.append(
-            f'<circle cx="448" cy="{row_y - 4}" r="5" fill="{color}"/>'
-            f'<text x="461" y="{row_y}" font-size="12" font-weight="600" fill="{t["text"]}">{name}</text>'
-            f'<rect x="598" y="{row_y - 7}" width="150" height="6" rx="3" fill="{t["track"]}"/>'
-            f'<rect x="598" y="{row_y - 7}" width="{fill_w:.2f}" height="6" rx="3" fill="{color}"/>'
-            f'<text x="812" y="{row_y}" font-size="11.5" font-weight="600" text-anchor="end" fill="{t["muted"]}">{pct:.1f}%</text>'
+        peak_item = max(months, key=lambda m: int(m["count"]))
+        avg_count = sum(int(m["count"]) for m in months) / len(months)
+        footer_text = f"Peak month: {peak_item['label']} ({int(peak_item['count']):,}) · Avg: {avg_count:.0f}/mo"
+    else:
+        chart_svg.append(
+            f'<text x="442" y="140" font-size="12" fill="{t["muted"]}">No monthly contribution data available</text>'
         )
+        footer_text = "Peak month: n/a · Avg: 0/mo"
 
-    if not lang_rows:
-        lang_rows.append(
-            f'<text x="442" y="114" font-size="12" fill="{t["muted"]}">No language data available</text>'
-        )
-
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="840" height="262" viewBox="0 0 840 262" role="img" aria-label="GitHub Activity and Language Breakdown">
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="840" height="262" viewBox="0 0 840 262" role="img" aria-label="GitHub Activity Overview">
   <defs>
     <clipPath id="commit-split-clip">
       <rect x="28" y="220" width="364" height="8" rx="4"/>
-    </clipPath>
-    <clipPath id="lang-bar-clip">
-      <rect x="442" y="76" width="370" height="10" rx="5"/>
     </clipPath>
     <style>
       text {{
@@ -294,7 +281,7 @@ def render_svg(stats: dict, theme_name: str) -> str:
 
   <rect x="0.5" y="0.5" width="839" height="261" rx="12" fill="{t["bg"]}" stroke="{t["border"]}" stroke-width="1"/>
 
-  <text x="28" y="34" font-size="15" font-weight="700" fill="{t["text"]}">Activity &amp; Language Breakdown</text>
+  <text x="28" y="34" font-size="15" font-weight="700" fill="{t["text"]}">Activity Overview</text>
   <text x="812" y="34" font-size="11.5" text-anchor="end" fill="{t["muted"]}">Public + Private · Updated {esc(stats["updated_utc"])}</text>
   <line x1="28" y1="50" x2="812" y2="50" stroke="{t["border"]}" stroke-width="1"/>
 
@@ -312,12 +299,11 @@ def render_svg(stats: dict, theme_name: str) -> str:
 
   <line x1="416" y1="66" x2="416" y2="242" stroke="{t["border"]}" stroke-width="1"/>
 
-  <text x="442" y="68" font-size="11" font-weight="600" fill="{t["muted"]}">TOP LANGUAGES (OWNED NON-FORK REPOS)</text>
-  <g clip-path="url(#lang-bar-clip)">
-    <rect x="442" y="76" width="370" height="10" fill="{t["track"]}"/>
-    {"".join(lang_segments)}
-  </g>
-  {"".join(lang_rows)}
+  <text x="442" y="68" font-size="11" font-weight="600" fill="{t["muted"]}">MONTHLY CONTRIBUTIONS (LAST 12M)</text>
+  {"".join(chart_svg)}
+
+  <rect x="442" y="236" width="8" height="8" rx="2" fill="{t["public"]}"/>
+  <text x="454" y="244" font-size="11" fill="{t["muted"]}">{esc(footer_text)}</text>
 </svg>
 """
     ET.fromstring(svg)

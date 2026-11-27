@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f6feb,100:38bdf8&height=180&section=header&text=Vadym%20Fustii&fontSize=44&fontColor=ffffff&fontAlignY=38&desc=Research%20%C2%B7%20Applied%20AI%20%C2%B7%20Systems%20Engineering&descSize=16&descAlignY=62&animation=fadeIn" alt="Vadym Fustii" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f6feb,100:38bdf8&height=180&section=header&text=Vadym%20Fustii&fontSize=44&fontColor=ffffff&fontAlignY=38&desc=Research%20%C2%B7%20AI%20Agents%20%C2%B7%20Systems&descSize=16&descAlignY=62&animation=fadeIn" alt="Vadym Fustii" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&duration=3200&pause=1100&color=58A6FF&center=true&vCenter=true&width=700&lines=Autonomous+Systems%2C+UAV+Navigation+%26+Machine+Vision;Applied+AI%2C+LLM+Agents+%26+Python+Pipelines;Scientific+Research+%26+Publishing+Automation;TypeScript%2C+Docker+%26+Custom+Split+Keyboards" alt="Focus areas" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&duration=3200&pause=1100&color=58A6FF&center=true&vCenter=true&width=700&lines=Autonomous+Systems%2C+UAV+Navigation+%26+Machine+Vision;AI+Agents%2C+Automated+Workflows+%26+Research+Pipelines;Scientific+Research+%26+Publishing+Automation;Self-Hosted+Tools+%26+Custom+Split+Keyboards" alt="Focus areas" />
 </p>
 
 <p align="center">
-  Working at the intersection of autonomous UAV navigation, ergatic control systems, machine vision, sensor modeling, and applied AI pipelines.
+  Working at the intersection of autonomous UAV navigation, ergatic control systems, machine vision, sensor modeling, and AI agent workflows.
 </p>
 
 <p align="center">
@@ -34,12 +34,12 @@
       <p>Autonomous UAV navigation, ergatic control systems, machine vision, deep learning, and sensor modeling (<a href="https://orcid.org/0000-0003-4763-533X">ORCID</a> · <a href="https://www.scopus.com/authid/detail.uri?authorId=57201780377">Scopus</a> · <a href="https://www.researchgate.net/profile/Vadym-Fustii">ResearchGate</a> · <a href="https://scholar.google.com/citations?user=9CKyHHYAAAAJ">Scholar</a>).</p>
     </td>
     <td width="33.3%" valign="top">
-      <h4>AI &amp; Automation</h4>
-      <p>Applied <code>LLM</code> agents, reproducible <code>Python</code> data &amp; scientific pipelines, editorial &amp; publishing automation, and workflow orchestration with <code>n8n</code>.</p>
+      <h4>AI &amp; Agents</h4>
+      <p>Agent-driven research and engineering workflows, LLM orchestration, and automated editorial &amp; publishing pipelines.</p>
     </td>
     <td width="33.3%" valign="top">
-      <h4>Engineering &amp; Tinkering</h4>
-      <p><code>TypeScript</code> developer tooling, <code>Docker</code> self-hosting, and custom ergonomic split keyboards (<code>ErgoDox</code>, <a href="https://github.com/starlexleviaphan/zmk-config-ergodox"><code>zmk-config-ergodox</code></a>, <code>QMK</code> in <code>C</code>).</p>
+      <h4>Systems &amp; Tinkering</h4>
+      <p>Agent-assisted tooling, self-hosted automation, and custom ergonomic split keyboards (<code>ErgoDox</code>, <a href="https://github.com/starlexleviaphan/zmk-config-ergodox"><code>zmk-config-ergodox</code></a>).</p>
     </td>
   </tr>
 </table>
@@ -58,23 +58,15 @@
 
 ---
 
-### Tech Stack
-
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=python,ts,c,docker,git,linux,vscode,bash,latex,githubactions,nodejs" alt="Tech Stack" />
-</p>
-
----
-
 ### GitHub Analytics
 
-#### Private + Public Activity & Languages
+#### Private + Public Activity
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/stats-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/stats-light.svg" />
-    <img alt="GitHub Activity &amp; Language Breakdown" src="./assets/stats-dark.svg" width="100%" />
+    <img alt="GitHub Activity Overview" src="./assets/stats-dark.svg" width="100%" />
   </picture>
 </p>
 
@@ -98,8 +90,8 @@
 <details>
   <summary>Hardware &amp; ErgoDox ZMK Setup</summary>
 
-- **Keyboard:** Custom wireless split **ErgoDox** running **ZMK** firmware (`C` / Devicetree)
+- **Keyboard:** Custom wireless split **ErgoDox** running **ZMK** firmware
 - **Repository:** [`starlexleviaphan/zmk-config-ergodox`](https://github.com/starlexleviaphan/zmk-config-ergodox)
-- **Focus:** Ergonomic keymaps, layered navigation/symbol bindings, and reproducible GitHub Actions firmware builds (alongside classic `QMK` layouts)
+- **Focus:** Ergonomic keymaps, layered navigation/symbol bindings, and reproducible GitHub Actions firmware builds
 
 </details>
